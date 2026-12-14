@@ -1,0 +1,152 @@
+# Meta Ads, READ ONLY in v0.1: ad accounts, campaigns, ad sets, ads and insights. No write permission is offered.
+# Checked against Meta's developer documentation on 2026-12-13. Ad account ids look like act_1234567890.
+id: meta-ads
+name: Meta Ads (Marketing API, read only)
+checked_at: 2026-12-13
+docs: https://developers.facebook.com/docs/marketing-api
+official_alternatives:
+  registry_search: ["meta ads", "facebook ads", "meta"]
+
+hosts:
+  - graph.facebook.com
+api_version: v26.0
+
+auth:
+  methods:
+    - id: system_user
+      type: manual_token
+      label: "System user token"
+      tagline: "Recommended for businesses"
+      summary: "Made in Business Settings. Less likely to be revoked, and can be set to never expire."
+      steps:
+        - "Open Business Settings > Users > System users: https://business.facebook.com/settings/system-users"
+        - "Create a system user, give it your ad account (View performance is enough), then press Generate new token."
+        - "Tick only ads_read. Do not tick ads_management; this tool does not need it."
+      quirk: meta_token_debug
+    - id: facebook_login
+      type: oauth2_code
+      label: "Facebook Login"
+      tagline: "Your own developer app"
+      summary: "Sign in through your browser. The token lasts about 60 days and is renewed for you."
+      authorize_url: https://www.facebook.com/{api_version}/dialog/oauth
+      token_url: https://graph.facebook.com/{api_version}/oauth/access_token
+      token_http_method: get
+      client: user_owned
+      redirect: loopback
+      pkce: false
+      scope_separator: comma
+      refresh: meta_fb_exchange
+      setup_steps:
+        - "Create an app at https://developers.facebook.com/apps and keep it in Development mode."
+        - "Add the product Facebook Login and put the redirect address shown on the next page into 'Valid OAuth Redirect URIs' exactly."
+        - "Copy the App ID and App Secret from App settings > Basic into the next page."
+
+scopes:
+  - name: ads_read
+    plain_tr: "Reklam hesaplarını, kampanyaları ve istatistikleri okuma"
+    plain_en: "Read ad accounts, campaigns and statistics"
+    risk: low
+default_scopes: [ads_read]
+
+operations:
+  - id: list_ad_accounts
+    method: GET
+    path: /me/adaccounts
+    params: { fields: "id,account_id,name,account_status,currency,timezone_name,amount_spent", limit: 25 }
+    summary_en: "List the ad accounts you can read (ids look like act_123)"
+    scopes: [ads_read]
+    parameters:
+      - { name: fields, in: query, type: string }
+      - { name: limit, in: query, type: integer }
+      - { name: after, in: query, type: string }
+    pagination: { type: cursor, param: after, next: paging.cursors.after, more: paging.next }
+  - id: list_campaigns
+    method: GET
+    path: /{ad_account_id}/campaigns
+    params: { fields: "id,name,objective,status,effective_status,daily_budget,lifetime_budget,start_time,stop_time", limit: 25 }
+    summary_en: "List the campaigns of an ad account"
+    scopes: [ads_read]
+    parameters:
+      - { name: ad_account_id, in: path, required: true, type: string, description: "Like act_1234567890" }
+      - { name: fields, in: query, type: string }
+      - { name: limit, in: query, type: integer }
+      - { name: after, in: query, type: string }
+      - { name: effective_status, in: query, type: string }
+    pagination: { type: cursor, param: after, next: paging.cursors.after, more: paging.next }
+  - id: list_adsets
+    method: GET
+    path: /{ad_account_id}/adsets
+    params: { fields: "id,name,campaign_id,status,effective_status,daily_budget,lifetime_budget,optimization_goal,start_time,end_time", limit: 25 }
+    summary_en: "List the ad sets of an ad account"
+    scopes: [ads_read]
+    parameters:
+      - { name: ad_account_id, in: path, required: true, type: string, description: "Like act_1234567890" }
+      - { name: fields, in: query, type: string }
+      - { name: limit, in: query, type: integer }
+      - { name: after, in: query, type: string }
+      - { name: effective_status, in: query, type: string }
+    pagination: { type: cursor, param: after, next: paging.cursors.after, more: paging.next }
+  - id: list_ads
+    method: GET
+    path: /{ad_account_id}/ads
+    params: { fields: "id,name,adset_id,campaign_id,status,effective_status,created_time", limit: 25 }
+    summary_en: "List the ads of an ad account"
+    scopes: [ads_read]
+    parameters:
+      - { name: ad_account_id, in: path, required: true, type: string, description: "Like act_1234567890" }
+      - { name: fields, in: query, type: string }
+      - { name: limit, in: query, type: integer }
+      - { name: after, in: query, type: string }
+      - { name: effective_status, in: query, type: string }
+    pagination: { type: cursor, param: after, next: paging.cursors.after, more: paging.next }
+  - id: get_campaign
+    method: GET
+    path: /{campaign_id}
+    params: { fields: "id,name,objective,status,effective_status,daily_budget,lifetime_budget,start_time,stop_time" }
+    summary_en: "Details of one campaign"
+    scopes: [ads_read]
+    parameters:
+      - { name: campaign_id, in: path, required: true, type: string }
+      - { name: fields, in: query, type: string }
+  - id: account_insights
+    method: GET
+    path: /{ad_account_id}/insights
+    params: { fields: "impressions,reach,clicks,spend,cpc,ctr", date_preset: last_30d, level: account, limit: 25 }
+    summary_en: "Ad performance of an account: spend, impressions, clicks, over a period, optionally per campaign, ad set or ad"
+    scopes: [ads_read]
+    parameters:
+      - { name: ad_account_id, in: path, required: true, type: string, description: "Like act_1234567890" }
+      - { name: fields, in: query, type: string }
+      - { name: level, in: query, type: string, enum: [account, campaign, adset, ad] }
+      - { name: date_preset, in: query, type: string }
+      - { name: time_range, in: query, type: string, description: 'JSON like {"since":"2026-11-01","until":"2026-11-30"}' }
+      - { name: time_increment, in: query, type: string }
+      - { name: breakdowns, in: query, type: string }
+      - { name: limit, in: query, type: integer }
+      - { name: after, in: query, type: string }
+    pagination: { type: cursor, param: after, next: paging.cursors.after, more: paging.next }
+  - id: campaign_insights
+    method: GET
+    path: /{campaign_id}/insights
+    params: { fields: "impressions,reach,clicks,spend,cpc,ctr", date_preset: last_30d, limit: 25 }
+    summary_en: "Ad performance of one campaign over a period"
+    scopes: [ads_read]
+    parameters:
+      - { name: campaign_id, in: path, required: true, type: string }
+      - { name: fields, in: query, type: string }
+      - { name: level, in: query, type: string, enum: [campaign, adset, ad] }
+      - { name: date_preset, in: query, type: string }
+      - { name: time_range, in: query, type: string }
+      - { name: time_increment, in: query, type: string }
+      - { name: breakdowns, in: query, type: string }
+      - { name: limit, in: query, type: integer }
+      - { name: after, in: query, type: string }
+    pagination: { type: cursor, param: after, next: paging.cursors.after, more: paging.next }
+
+untrusted_fields: [body, title, message, description, link_description, text, caption]
+
+test_call: list_ad_accounts
+revoke_url: https://www.facebook.com/settings?tab=business_tools
+rate_limit:
+  headers: [X-App-Usage, X-Business-Use-Case-Usage, X-Ad-Account-Usage]
+  quirk: meta_rate_limit

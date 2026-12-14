@@ -1,0 +1,57 @@
+id: meta-instagram
+name: Instagram (Meta Graph API)
+checked_at: 2026-12-13
+docs: https://developers.facebook.com/docs/instagram-platform
+official_alternatives:
+  registry_search: ["instagram", "meta"]
+hosts:
+  - graph.facebook.com
+  - graph.instagram.com
+api_version: v25.0
+auth:
+  methods:
+    - id: system_user
+      type: manual_token
+      label: "Business account: system user token (recommended)"
+      steps:
+        - "Open Business Settings > Users > System users."
+        - "Create a system user, assign your app, and generate a token."
+      quirk: meta_token_debug
+    - id: facebook_login
+      type: oauth2_code
+      label: "Personal developer app: Facebook Login"
+      authorize_url: https://www.facebook.com/{api_version}/dialog/oauth
+      token_url: https://graph.facebook.com/{api_version}/oauth/access_token
+      client: user_owned
+      redirect: loopback
+      pkce: false
+      refresh: meta_fb_exchange
+      setup_steps:
+        - "Create a new app at the developer portal."
+scopes:
+  - name: instagram_basic
+    plain_tr: "Profil bilgilerini ve gönderilerini okuma"
+    plain_en: "Read your profile and posts"
+    risk: low
+  - name: instagram_content_publish
+    plain_tr: "Senin adına gönderi paylaşma"
+    risk: high
+    write: true
+default_scopes: [instagram_basic]
+operations:
+  - id: list_media
+    method: GET
+    path: /{ig_user_id}/media
+    params: { fields: "id,caption,media_type,timestamp,permalink", limit: 25 }
+    summary_tr: "Son gönderileri listele"
+  - id: publish_media
+    method: POST
+    path: /{ig_user_id}/media_publish
+    write: true
+    summary_tr: "Hazırlanmış bir gönderiyi yayınla"
+untrusted_fields: [caption, text, username]
+test_call: list_media
+revoke_url: https://www.facebook.com/settings?tab=business_tools
+rate_limit:
+  headers: [X-App-Usage, X-Business-Use-Case-Usage]
+  quirk: meta_rate_limit

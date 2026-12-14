@@ -1,0 +1,62 @@
+# Fake OAuth recipe for tests against a local fake provider. No real service is involved.
+id: fake-oauth
+name: Fake OAuth Shop (test only)
+type: local
+checked_at: 2026-12-13
+docs: https://example.com/docs
+hosts:
+  - localhost
+auth:
+  methods:
+    - id: oauth_pkce
+      type: oauth2_code
+      label: "Fake sign-in (PKCE)"
+      authorize_url: http://localhost:{local_port}/authorize
+      token_url: http://localhost:{local_port}/token
+      client: user_owned
+      redirect: loopback
+      pkce: true
+    - id: oauth_secret
+      type: oauth2_code
+      label: "Fake sign-in (client secret)"
+      authorize_url: http://localhost:{local_port}/authorize
+      token_url: http://localhost:{local_port}/token
+      client: user_owned
+      redirect: loopback
+      pkce: false
+    - id: oauth_meta
+      type: oauth2_code
+      label: "Fake sign-in (long-lived token swap)"
+      authorize_url: http://localhost:{local_port}/authorize
+      token_url: http://localhost:{local_port}/token
+      client: user_owned
+      redirect: loopback
+      pkce: false
+      refresh: meta_fb_exchange
+      scope_separator: comma
+    - id: oauth_manual
+      type: oauth2_code
+      label: "Fake sign-in (paste a code)"
+      authorize_url: http://localhost:{local_port}/authorize
+      token_url: http://localhost:{local_port}/token
+      client: user_owned
+      redirect: manual_code
+      redirect_uri: urn:ietf:wg:oauth:2.0:oob
+      pkce: true
+scopes:
+  - name: orders.read
+    plain_tr: "Siparişleri okuma"
+    plain_en: "Read orders"
+    risk: low
+  - name: orders.write
+    plain_tr: "Sipariş iptal etme"
+    plain_en: "Cancel orders"
+    risk: high
+    write: true
+default_scopes: [orders.read]
+operations:
+  - id: list_orders
+    method: GET
+    path: /orders
+    summary_tr: "Siparişleri listele"
+test_call: list_orders

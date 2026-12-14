@@ -1,0 +1,129 @@
+# Instagram API with Instagram Login: no Facebook Page needed, Instagram professional (Business/Creator) account only.
+# The token works only on graph.instagram.com. Checked against Meta's developer documentation on 2026-12-13.
+id: instagram-login
+name: Instagram (Instagram Login)
+checked_at: 2026-12-13
+docs: https://developers.facebook.com/docs/instagram-platform/instagram-api-with-instagram-login
+official_alternatives:
+  registry_search: ["instagram"]
+
+hosts:
+  - graph.instagram.com
+  - api.instagram.com
+api_version: v26.0
+
+auth:
+  methods:
+    - id: instagram_login
+      type: oauth2_code
+      label: "Instagram Login"
+      tagline: "Your own Meta developer app"
+      summary: "Sign in with Instagram through your browser. Your own app does the sign-in; the token is renewed for you."
+      authorize_url: https://www.instagram.com/oauth/authorize
+      token_url: https://api.instagram.com/oauth/access_token
+      client: user_owned
+      redirect: loopback
+      pkce: false
+      scope_separator: comma
+      refresh: instagram_refresh
+      setup_steps:
+        - "Create an app at https://developers.facebook.com/apps and add the product Instagram > API setup with Instagram login."
+        - "Add your Instagram professional account as an Instagram tester / role and accept the invitation in the Instagram app."
+        - "Put the redirect address shown on the next page into 'Valid OAuth redirect URIs' exactly."
+        - "Use the Instagram app ID and Instagram app secret (not the Meta app ID) on the next page."
+
+scopes:
+  - name: instagram_business_basic
+    plain_tr: "Profil bilgilerini ve gönderilerini okuma"
+    plain_en: "Read your Instagram profile and posts"
+    risk: low
+  - name: instagram_business_manage_insights
+    plain_tr: "Gönderi ve hesap istatistiklerini okuma"
+    plain_en: "Read post and account statistics"
+    risk: low
+  - name: instagram_business_manage_comments
+    plain_tr: "Yorumları okuma; ayrıca gizleme ve silme yetkisi verir"
+    plain_en: "Read comments; this permission also lets an app hide and delete them"
+    risk: high
+    write: true
+  - name: instagram_business_content_publish
+    plain_tr: "Senin adına gönderi paylaşma"
+    plain_en: "Publish posts as you"
+    risk: high
+    write: true
+default_scopes: [instagram_business_basic, instagram_business_manage_insights]
+
+operations:
+  - id: get_me
+    method: GET
+    path: /me
+    params: { fields: "user_id,username,name,account_type,followers_count,follows_count,media_count" }
+    summary_en: "Your Instagram profile: followers, posts count"
+    scopes: [instagram_business_basic]
+    parameters:
+      - { name: fields, in: query, type: string }
+  - id: list_media
+    method: GET
+    path: /me/media
+    params: { fields: "id,media_type,timestamp,permalink,like_count,comments_count", limit: 25 }
+    summary_en: "List your latest posts (photos, videos, reels). Add caption to fields if your app can read it"
+    scopes: [instagram_business_basic]
+    parameters:
+      - { name: fields, in: query, type: string }
+      - { name: limit, in: query, type: integer }
+      - { name: after, in: query, type: string }
+      - { name: since, in: query, type: string }
+      - { name: until, in: query, type: string }
+    pagination: { type: cursor, param: after, next: paging.cursors.after, more: paging.next }
+  - id: get_media
+    method: GET
+    path: /{media_id}
+    params: { fields: "id,media_type,timestamp,permalink,like_count,comments_count" }
+    summary_en: "Details of one post"
+    scopes: [instagram_business_basic]
+    parameters:
+      - { name: media_id, in: path, required: true, type: string }
+      - { name: fields, in: query, type: string }
+  - id: media_insights
+    method: GET
+    path: /{media_id}/insights
+    params: { metric: "reach,likes,comments,saved,shares,total_interactions" }
+    summary_en: "Statistics of one post: reach, likes, saves, shares"
+    scopes: [instagram_business_basic, instagram_business_manage_insights]
+    parameters:
+      - { name: media_id, in: path, required: true, type: string }
+      - { name: metric, in: query, type: string }
+  - id: account_insights
+    method: GET
+    path: /me/insights
+    params: { metric: "reach", period: day, metric_type: total_value }
+    summary_en: "Account statistics over a period: reach, views, profile visits"
+    scopes: [instagram_business_basic, instagram_business_manage_insights]
+    parameters:
+      - { name: metric, in: query, type: string }
+      - { name: period, in: query, type: string, enum: [day, week, days_28, lifetime] }
+      - { name: metric_type, in: query, type: string, enum: [time_series, total_value] }
+      - { name: since, in: query, type: string }
+      - { name: until, in: query, type: string }
+      - { name: timeframe, in: query, type: string }
+      - { name: breakdown, in: query, type: string }
+  - id: list_comments
+    method: GET
+    path: /{media_id}/comments
+    params: { fields: "id,text,timestamp,username,like_count", limit: 50 }
+    summary_en: "Comments on one post (written by other people)"
+    scopes: [instagram_business_basic, instagram_business_manage_comments]
+    parameters:
+      - { name: media_id, in: path, required: true, type: string }
+      - { name: fields, in: query, type: string }
+      - { name: limit, in: query, type: integer }
+      - { name: after, in: query, type: string }
+    pagination: { type: cursor, param: after, next: paging.cursors.after, more: paging.next }
+
+untrusted_fields: [caption, text, username, biography, message, description, title]
+
+test_call: get_me
+revoke_url: https://www.instagram.com/accounts/manage_access/
+rate_limit:
+  headers: [X-App-Usage, X-Business-Use-Case-Usage]
+  quirk: meta_rate_limit

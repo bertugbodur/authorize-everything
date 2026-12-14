@@ -1,0 +1,91 @@
+# Fake recipe for gateway tests against a local fake API. No real API is involved.
+id: fake-api
+name: Fake API (test only)
+type: local
+checked_at: 2026-12-13
+docs: https://example.com/docs
+base_path: /v1
+hosts:
+  - localhost
+auth:
+  methods:
+    - id: bearer
+      type: bearer
+      label: "Fake bearer token"
+scopes:
+  - name: items.read
+    plain_en: "Read items"
+    risk: low
+  - name: items.write
+    plain_en: "Remove items"
+    risk: high
+    write: true
+default_scopes: [items.read]
+operations:
+  - id: list_items
+    method: GET
+    path: /items
+    summary_en: "List items with a cursor"
+    pagination: { type: cursor, param: cursor, next: next_cursor }
+  - id: get_item
+    method: GET
+    path: /items/{item_id}
+    summary_en: "Get one item by its id"
+    parameters:
+      - { name: item_id, in: path, required: true, type: string }
+  - id: list_offset
+    method: GET
+    path: /offset
+    summary_en: "List rows with offset paging"
+    params: { limit: 2 }
+    pagination: { type: offset, param: offset, limit_param: limit }
+  - id: list_linked
+    method: GET
+    path: /linked
+    summary_en: "List rows with a Link header"
+    pagination: { type: link_header }
+  - id: list_big
+    method: GET
+    path: /big
+    summary_en: "A list that is far too big for one answer"
+  - id: huge_object
+    method: GET
+    path: /huge-object
+    summary_en: "One huge object"
+  - id: flaky
+    method: GET
+    path: /flaky
+    summary_en: "Fails twice with 429"
+  - id: always_500
+    method: GET
+    path: /always-500
+    summary_en: "Always fails"
+  - id: echo_token
+    method: GET
+    path: /echo-token
+    summary_en: "Reflects the token"
+  - id: remove_item
+    method: POST
+    path: /remove
+    write: true
+    summary_en: "Remove an item"
+  - id: remove_scoped
+    method: POST
+    path: /remove
+    write: true
+    scopes: [items.write]
+    summary_en: "Remove an item (needs the write permission)"
+  - id: remove_500
+    method: POST
+    path: /remove-500
+    write: true
+    scopes: [items.write]
+    summary_en: "Always fails with 500"
+  - id: remove_429
+    method: POST
+    path: /remove-429
+    write: true
+    scopes: [items.write]
+    summary_en: "Always answers 429"
+untrusted_fields: [description]
+test_call: list_items

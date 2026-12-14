@@ -1,0 +1,56 @@
+# Fake recipe for end-to-end tests against a local fake server. No real API is involved.
+id: fake-shop
+name: Fake Shop (test only)
+type: local
+checked_at: 2026-12-13
+docs: https://example.com/docs
+hosts:
+  - localhost
+auth:
+  methods:
+    - id: api_key
+      type: api_key
+      label: "Fake API key (header)"
+      in: header
+      name: X-Api-Key
+    - id: api_key_query
+      type: api_key
+      label: "Fake API key (query)"
+      in: query
+      name: key
+    - id: bearer
+      type: bearer
+      label: "Fake bearer token"
+    - id: basic
+      type: basic
+      label: "Fake key ID and secret"
+    - id: manual
+      type: manual_token
+      label: "Fake manually created token"
+      steps:
+        - "Open the fake dashboard and create a token."
+scopes:
+  - name: orders.read
+    plain_tr: "Siparişleri okuma"
+    plain_en: "Read orders"
+    risk: low
+  - name: orders.write
+    plain_tr: "Sipariş iptal etme"
+    plain_en: "Cancel orders"
+    risk: high
+    write: true
+default_scopes: [orders.read]
+operations:
+  - id: list_orders
+    method: GET
+    path: /orders
+    params: { limit: 10 }
+    summary_tr: "Siparişleri listele"
+    pagination: { type: cursor, param: cursor, next: next_cursor }
+  - id: cancel_order
+    method: POST
+    path: /orders/{order_id}/cancel
+    write: true
+    summary_tr: "Bir siparişi iptal et"
+untrusted_fields: [note]
+test_call: list_orders

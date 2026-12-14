@@ -1,0 +1,9 @@
+node_modules/
+dist/
+coverage/
+.env
+.env.*
+*.token
+*-DEVIR.md
+*.log
+.DS_Store

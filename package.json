@@ -1,0 +1,39 @@
+{
+  "name": "authorize-everything",
+  "version": "0.1.0",
+  "description": "Connect Claude Code to apps without an official Claude connection. Keys stay on your machine; you always press Allow.",
+  "license": "MIT",
+  "type": "module",
+  "private": true,
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "validate": "claude plugin validate .",
+    "smoke": "node scripts/smoke.mjs",
+    "gen-fonts": "node scripts/gen-fonts.mjs",
+    "test-hook-allow": "node scripts/test-hook-allow.mjs",
+    "scan-secrets": "node scripts/scan-secrets.mjs",
+    "check-links": "node scripts/check-links.mjs"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "^1.32.2",
+    "@napi-rs/keyring": "^2.1.2",
+    "open": "^11.0.4",
+    "undici": "^8.14.1",
+    "yaml": "^2.9.1",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@types/node": "^22.20.8",
+    "esbuild": "^0.28.2",
+    "typescript": "^7.0.2",
+    "vitest": "^5.1.2"
+  },
+  "bin": {
+    "ae": "dist/cli.js"
+  }
+}

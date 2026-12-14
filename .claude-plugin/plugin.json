@@ -1,0 +1,14 @@
+{
+  "name": "authorize-everything",
+  "version": "0.1.0",
+  "description": "Connect Claude Code to apps that have no official Claude connection. Keys stay on your machine; you always press Allow.",
+  "author": { "name": "Bertuğ Bodur" },
+  "license": "MIT",
+  "keywords": ["mcp", "api", "oauth", "keychain", "connector"],
+  "mcpServers": {
+    "authorize-everything": {
+      "command": "node",
+      "args": ["${CLAUDE_PLUGIN_ROOT}/dist/gateway.js"]
+    }
+  }
+}
