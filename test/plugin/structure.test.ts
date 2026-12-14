@@ -9,7 +9,10 @@ describe("plugin skills", () => {
   it("has the four skills, each with a name matching its folder and a description", () => {
     for (const n of names) {
       const text = read(`skills/${n}/SKILL.md`);
-      const front = /^---\n([\s\S]*?)\n---/.exec(text)![1]!;
+      // \r?\n: the file may be checked out with Windows line endings (CRLF).
+      const match = /^---\r?\n([\s\S]*?)\r?\n---/.exec(text);
+      expect(match, `${n}/SKILL.md must start with a --- frontmatter block`).not.toBeNull();
+      const front = match![1]!;
       expect(front).toMatch(new RegExp(`^name: ${n}$`, "m"));
       expect(front).toMatch(/^description: .{20,}/m);
     }

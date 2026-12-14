@@ -25,7 +25,11 @@ describe("operation search", () => {
 
   it("returns nothing for nonsense and never more than the cap", () => {
     expect(indexFor(recipe).search("zzzzqqqq")).toEqual([]);
-    const many = parseRecipe(base.replace("operations:\n", "operations:\n" + Array.from({ length: 40 }, (_, i) => `  - { id: gadget_${i}, method: GET, path: /g${i}, summary_en: "Gadget ${i}" }\n`).join("")));
+    // /\r?\n/ so the fixture also matches when Git checked it out with Windows line endings (CRLF).
+    const extra = Array.from({ length: 40 }, (_, i) => `  - { id: gadget_${i}, method: GET, path: /g${i}, summary_en: "Gadget ${i}" }\n`).join("");
+    const withMany = base.replace(/operations:\r?\n/, (head) => head + extra);
+    expect(withMany).not.toBe(base); // the insert point was found (a silent no-op once hid this)
+    const many = parseRecipe(withMany);
     expect(indexFor(many).search("gadget")).toHaveLength(MAX_HITS);
   });
 

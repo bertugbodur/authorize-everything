@@ -118,12 +118,12 @@ describe("gateway tools", () => {
   });
 
   it("returns at most 15 search hits", async () => {
-    const many = parseRecipe(
-      readFileSync(new URL("../fixtures/fake-api.yaml", import.meta.url), "utf8").replace(
-        "operations:\n",
-        "operations:\n" + Array.from({ length: 30 }, (_, i) => `  - { id: widget_${i}, method: GET, path: /w${i}, summary_en: "Widget number ${i}" }\n`).join(""),
-      ),
-    );
+    // /\r?\n/ so the fixture also matches when Git checked it out with Windows line endings (CRLF).
+    const fixture = readFileSync(new URL("../fixtures/fake-api.yaml", import.meta.url), "utf8");
+    const extra = Array.from({ length: 30 }, (_, i) => `  - { id: widget_${i}, method: GET, path: /w${i}, summary_en: "Widget number ${i}" }\n`).join("");
+    const withMany = fixture.replace(/operations:\r?\n/, (head) => head + extra);
+    expect(withMany).not.toBe(fixture); // the insert point was found
+    const many = parseRecipe(withMany);
     const c = await connect({ catalog: { get: async () => many } });
     const s = await run(c, "ae_search_operations", { app: "fake-api", query: "widget" });
     expect(s.body.operations).toHaveLength(15);

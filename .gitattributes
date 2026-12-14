@@ -1,0 +1,7 @@
+# One line ending everywhere: files are stored and checked out with LF, also on Windows.
+# Tests and scripts read fixtures, recipes and SKILL.md files and match on "\n"; a CRLF checkout broke CI.
+* text=auto eol=lf
+
+# Never touch these.
+*.png binary
+*.woff2 binary
