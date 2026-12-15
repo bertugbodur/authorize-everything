@@ -65,7 +65,9 @@ describe("ae doctor", () => {
   });
 
   it("flags an old Node, broken recipes and stale recipes", async () => {
-    expect(find(await doctor({ nodeVersion: "18.19.0" }), "node").level).toBe("fail");
+    for (const old of ["18.19.0", "20.19.0", "22.18.9", "22.0.0"]) expect(find(await doctor({ nodeVersion: old }), "node").level, old).toBe("fail");
+    for (const fine of ["22.19.0", "22.20.1", "24.0.0", "v26.1.0"]) expect(find(await doctor({ nodeVersion: fine }), "node").level, fine).toBe("ok");
+    expect(find(await doctor({ nodeVersion: "20.19.0" }), "node").message).toContain("22.19");
     const stale = { ...recipe, checked_at: "2025-01-05", api_version: "v20.0" };
     const checks = await doctor({
       listRecipes: async () => [

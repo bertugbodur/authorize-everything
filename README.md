@@ -27,7 +27,7 @@ Included recipes: `meta-instagram` (Instagram professional accounts through Face
 
 **Step-by-step guide (English and Türkçe): [docs/INSTALL.md](docs/INSTALL.md)**: requirements, loading the plugin, your first connection, removal, Windows/macOS/Linux differences and common problems.
 
-**v0.1 installs from a local copy only.** The built files (`dist/`) are not stored in the repository, so you build them yourself in the steps below. Installing with `npm` or `npx` is a plan for v0.2 (see [Roadmap](#roadmap--yol-haritası)); the package is deliberately marked `private` so it cannot be published to npm by accident. You need Node 20 or newer:
+**v0.1 installs from a local copy only.** The built files (`dist/`) are not stored in the repository, so you build them yourself in the steps below. Installing with `npm` or `npx` is a plan for v0.2 (see [Roadmap](#roadmap--yol-haritası)); the package is deliberately marked `private` so it cannot be published to npm by accident. You need Node 22.19 or newer (Node 20 is not supported; the HTTP client needs 22.19):
 
 ```powershell
 git clone <this repository> authorize-everything

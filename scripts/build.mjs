@@ -6,7 +6,7 @@ const common = {
   bundle: true,
   platform: "node",
   format: "esm",
-  target: "node20",
+  target: "node22",
   external: ["@napi-rs/keyring"],
   logLevel: "info",
 };

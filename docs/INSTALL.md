@@ -12,7 +12,7 @@ This is the step-by-step guide to run **authorize-everything** from a local copy
 
 | Need | Check with | Notes |
 |---|---|---|
-| Node.js **20 or newer** | `node --version` | Developed on Node 24. Install from [nodejs.org](https://nodejs.org), `winget install OpenJS.NodeJS.LTS` (Windows) or `brew install node` (macOS). |
+| Node.js **22.19 or newer** | `node --version` | Node 20 is not supported (the HTTP client needs 22.19). Developed on Node 24; CI runs 22 and 24. Install from [nodejs.org](https://nodejs.org), `winget install OpenJS.NodeJS.LTS` (Windows) or `brew install node` (macOS). |
 | npm | `npm --version` | Comes with Node. |
 | Git | `git --version` | Only to clone the repository. You can also download the folder as a zip. |
 | Claude Code | `claude --version` | The write guard uses a hook setting (`onFailure: block`) that needs **2.1.295 or newer**. |
@@ -144,7 +144,7 @@ Keys stay in your keychain until you run step 1, even after the plugin folder is
 
 | Gereken | Kontrol | Not |
 |---|---|---|
-| Node.js **20 veya üstü** | `node --version` | Node 24 üzerinde geliştirildi. [nodejs.org](https://nodejs.org) adresinden, Windows'ta `winget install OpenJS.NodeJS.LTS`, macOS'ta `brew install node` ile kurulur. |
+| Node.js **22.19 veya üstü** | `node --version` | Node 20 desteklenmez (HTTP istemcisi 22.19 ister). Node 24 üzerinde geliştirildi; CI 22 ve 24 ile çalışır. [nodejs.org](https://nodejs.org) adresinden, Windows'ta `winget install OpenJS.NodeJS.LTS`, macOS'ta `brew install node` ile kurulur. |
 | npm | `npm --version` | Node ile gelir. |
 | Git | `git --version` | Yalnızca depoyu klonlamak için. Klasörü zip olarak da indirebilirsin. |
 | Claude Code | `claude --version` | Yazma koruması bir kanca ayarı (`onFailure: block`) kullanır; **2.1.295 veya üstü** gerekir. |
@@ -229,7 +229,7 @@ Bu rehberdeki komutlar her yerde aynıdır. Örneklerde yollar `/` ile yazıldı
 
 | Ne görüyorsun | Neden | Ne yapmalı |
 |---|---|---|
-| Claude Code'da `authorize-everything` için **Connection closed** ya da "failed to connect" | Genelde `dist/` yoktur ya da Node 20'den eskidir. (Eklentinin eski kopyaları, Claude Code eklenti klasörünün içinde başlatılınca da hata veriyordu, çünkü sunucu kökteki `.mcp.json` içinde tanımlıydı; artık `.claude-plugin/plugin.json` içinde ve iki başlatma yolu da denendi.) | `npm run build` ve `node --version` çalıştır. Eski bir kopyan varsa güncelle. |
+| Claude Code'da `authorize-everything` için **Connection closed** ya da "failed to connect" | Genelde `dist/` yoktur ya da Node 22.19'dan eskidir (`ae doctor` bunu söyler). (Eklentinin eski kopyaları, Claude Code eklenti klasörünün içinde başlatılınca da hata veriyordu, çünkü sunucu kökteki `.mcp.json` içinde tanımlıydı; artık `.claude-plugin/plugin.json` içinde ve iki başlatma yolu da denendi.) | `npm run build` ve `node --version` çalıştır. Eski bir kopyan varsa güncelle. |
 | `Cannot find module .../dist/...` | `npm run build`'i atladın. | `npm install` sonra `npm run build`. |
 | `doctor` anahtar zincirinin **kullanılamadığını** söylüyor | Anahtar zinciri servisi yok (Linux sunucularında tipiktir). | Bir anahtar zinciri servisi başlat ya da dosyanın şifreli olmadığını bilerek `--insecure-file-store` kullan. |
 | `port N is already in use; pick another with --port` | Başka bir program kurulum sayfasının portunu kullanıyor. | `--port`'u hiç yazma (boş bir port seçilir) ya da başka bir numara ver. Facebook/Instagram girişi için `--callback-port`; aynı port uygulama ayarlarında da yazılı olmalı. |

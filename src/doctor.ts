@@ -22,7 +22,14 @@ export interface Check {
 }
 
 export const STALE_MONTHS = 18;
-const MIN_NODE_MAJOR = 20;
+/** The oldest Node the plugin runs on: its HTTP client (undici 8) needs 22.19. */
+export const MIN_NODE = { major: 22, minor: 19 } as const;
+
+/** True when `version` ("22.19.0", "v24.1.2") is at least MIN_NODE. */
+export function nodeIsSupported(version: string): boolean {
+  const [major = 0, minor = 0] = version.replace(/^v/, "").split(".").map(Number);
+  return major > MIN_NODE.major || (major === MIN_NODE.major && minor >= MIN_NODE.minor);
+}
 
 export interface DoctorInput {
   /** Rejects when the keychain cannot be used. */
@@ -45,9 +52,9 @@ export async function runDoctor(input: DoctorInput): Promise<Check[]> {
   const add = (level: Level, scope: string, message: string) => checks.push({ level, scope, message });
 
   // ---- environment
-  const major = Number((input.nodeVersion ?? process.versions.node).split(".")[0]);
-  if (major >= MIN_NODE_MAJOR) add("ok", "node", `Node ${input.nodeVersion ?? process.versions.node}`);
-  else add("fail", "node", `Node ${input.nodeVersion ?? process.versions.node} is too old; Node ${MIN_NODE_MAJOR} or newer is needed.`);
+  const nodeVersion = input.nodeVersion ?? process.versions.node;
+  if (nodeIsSupported(nodeVersion)) add("ok", "node", `Node ${nodeVersion}`);
+  else add("fail", "node", `Node ${nodeVersion} is too old; Node ${MIN_NODE.major}.${MIN_NODE.minor} or newer is needed.`);
 
   // ---- recipes
   const recipes = await input.listRecipes();

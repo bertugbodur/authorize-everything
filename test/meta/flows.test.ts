@@ -234,8 +234,10 @@ describe("Instagram Login", () => {
     const session = beginOAuth({
       recipe, vault, methodId: "instagram_login", typed: { client_id: "200000000000001", client_secret: APP_SECRET },
       scopes: ["instagram_business_basic"], approvedHosts: recipe.hosts, callbackPort: 53682, profile: "main", fetchImpl: meta.fetchImpl,
+      // The token's expiry is computed from this clock. Without it the real time was used while the test moved
+      // a clock that started on a fixed date, so the "days left" sums broke as soon as the real date drifted.
+      now,
     });
-    void now;
     // the pasted code carries Instagram's "#_" suffix
     const code = parsePastedCode(session, "AQBexample_code_xyz#_");
     expect(code).toBe("AQBexample_code_xyz");

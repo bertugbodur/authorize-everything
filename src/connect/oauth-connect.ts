@@ -43,6 +43,8 @@ export interface OAuthSession {
   pathParams: Record<string, string>;
   localPort?: number;
   fetchImpl?: RequestJsonOptions["fetchImpl"];
+  /** The clock used to turn "expires in N seconds" into a date. Tests set it; the default is the real time. */
+  now?: () => Date;
   /** A code can be exchanged once. */
   used: boolean;
 }
@@ -60,6 +62,8 @@ export interface BeginOAuthInput {
   pathParams?: Record<string, string>;
   localPort?: number;
   fetchImpl?: RequestJsonOptions["fetchImpl"];
+  /** See OAuthSession.now. */
+  now?: () => Date;
 }
 
 export function beginOAuth(input: BeginOAuthInput): OAuthSession {
@@ -102,6 +106,7 @@ export function beginOAuth(input: BeginOAuthInput): OAuthSession {
     pathParams: input.pathParams ?? {},
     localPort: input.localPort,
     fetchImpl: input.fetchImpl,
+    now: input.now,
     used: false,
   };
 }
@@ -162,6 +167,7 @@ export async function completeOAuth(session: OAuthSession, code: string): Promis
     redact,
     fetchImpl: session.fetchImpl,
     localPort: session.localPort,
+    now: session.now,
   };
 
   let tokens: TokenSet;
