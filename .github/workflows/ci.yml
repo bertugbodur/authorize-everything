@@ -26,7 +26,8 @@ jobs:
 
       # Linux runners have no keychain by default: install gnome-keyring and run BOTH the smoke
       # test and the unit tests inside one D-Bus session with an unlocked keyring. Both use the
-      # real OS keychain (the smoke test stores and removes a throwaway key).
+      # real OS keychain (the smoke test stores and removes a throwaway key). The script waits
+      # until the keychain really accepts a write before it starts them (scripts/ci-linux-keyring.sh).
       - name: Install Secret Service (Linux)
         if: runner.os == 'Linux'
         run: |
@@ -39,13 +40,7 @@ jobs:
 
       - name: Smoke and test (Linux)
         if: runner.os == 'Linux'
-        run: |
-          # bash -e: a failing smoke test must fail the step even when the unit tests then pass
-          dbus-run-session -- bash -ec '
-            echo "" | gnome-keyring-daemon --unlock --components=secrets >/dev/null
-            npm run smoke
-            npm test
-          '
+        run: dbus-run-session -- bash scripts/ci-linux-keyring.sh
       - name: Smoke
         if: runner.os != 'Linux'
         run: npm run smoke
